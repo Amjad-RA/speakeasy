@@ -10,7 +10,7 @@
   const MIC_S = MIC.replace(/44/g, "24");
 
   /* ---------- state ---------- */
-  let S = { lang: "en", explain: "en", style: "convo", level: { ...DEFAULT_LEVEL }, seed: 0, sessions: [], notes: [], done: {}, guideSeen: 0 };
+  let S = { lang: "en", explain: "en", style: "convo", accent: "en-GB", slow: false, level: { ...DEFAULT_LEVEL }, seed: 0, sessions: [], notes: [], done: {}, guideSeen: 0 };
   try { const raw = localStorage.getItem(KEY); if (raw) S = { ...S, ...JSON.parse(raw) }; } catch (e) {}
   S.level = { ...DEFAULT_LEVEL, ...S.level };
   if (!S.seed) S.seed = Math.floor(Math.random() * 2 ** 31) + 1;
@@ -34,14 +34,17 @@
     { id: "p-tenses", kind: "tense", section: "patterns", title: "Tense practice", sub: "All 12 tenses plus 'going to'", items: D.tenses, topics: D.tenses.map(i => i.p),
       tips: ["Look for the signal words: since and for need the perfect tenses.", "Past simple for a finished time (yesterday); present perfect for no time (ever, already).", "Say each example, then change it to a question and a negative.", "Describe your day 3 times: what you do, what you did, what you'll do."] }
   ];
-  function findDeck(id) { return [...decksFor(S.lang), ...officeDecks(), ...toolDecks(), ...patternDecks()].find(d => d.id === id); }
+  const soundItems = D.sounds.flatMap(g => g.sentences.map(t => ({ p: t, group: g.title, focus: g.focus, uk: g.uk, us: g.us, ex: [] })));
+  const soundDeck = () => ({ id: "p-sound", kind: "sound", section: "patterns", title: "Pronunciation and accent", sub: "Listen in a UK or US voice, then shadow", items: soundItems, topics: soundItems.map(i => i.p),
+    tips: ["Listen once, then read along with the voice (shadowing), then say it alone.", "Copy the music first: which words are loud, where the voice goes up or down.", "Use Slow for new sentences, then normal speed.", "Record yourself on your phone and compare with the voice once a week."] });
+  function findDeck(id) { return [...decksFor(S.lang), ...officeDecks(), ...toolDecks(), ...patternDecks(), soundDeck()].find(d => d.id === id); }
 
   function cardsOf(deck) {
     return deck.topics.map((t, i) => ({
       id: `${deck.id}-${i}`, topic: t, deckId: deck.id, deckTitle: deck.title, grammar: deck.grammar,
       words: deck.words || (deck.phrases ? deck.phrases.map(p => p[1]) : []), kind: deck.kind || "convo",
       note: deck.section === "office" ? "Play the other person in this workplace situation (colleague, manager, client or interviewer) and keep it realistic." : "",
-      ...(deck.items ? { ml: deck.items[i].ml, mnote: deck.items[i].note || "", examples: deck.items[i].ex, grammar: deck.items[i].form || "", use: deck.items[i].use, signal: deck.items[i].signal, english: true } : {})
+      ...(deck.items ? { sound: deck.items[i].focus ? deck.items[i] : null, ml: deck.items[i].ml, mnote: deck.items[i].note || "", examples: deck.items[i].ex, grammar: deck.items[i].form || deck.items[i].focus || "", use: deck.items[i].use, signal: deck.items[i].signal, english: true } : {})
     }));
   }
 
@@ -78,11 +81,12 @@
       <button class="arrow" data-go="-1" aria-label="Previous topic">◀</button>
       <article class="fc ${hue}" id="fc" aria-live="polite">
         <div class="fc-top"><span class="fc-cat">${esc(c.deckTitle)}</span><span class="badge">${isToday ? "Today's topic" : "10 min"}</span></div>
-        <h1>${esc(c.topic)}</h1>
+        <h1 id="say-text">${c.sound ? words(c.topic) : esc(c.topic)}</h1>
+        ${c.sound ? soundBlock(c) : ""}
         ${c.ml ? `<p class="ml">${esc(c.ml)}</p>` : ""}
         ${c.mnote ? `<p class="mnote">${esc(c.mnote)}</p>` : ""}
-        ${c.use ? `<p class="gram"><b>Form:</b> ${esc(c.grammar)}<br><b>Use:</b> ${esc(c.use)}<br><b>Signal words:</b> ${esc(c.signal)}</p>` : c.grammar ? `<p class="gram"><b>Focus:</b> ${esc(c.grammar)}</p>` : ""}
-        ${c.examples ? `<ul class="ex">${c.examples.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        ${c.sound ? "" : c.use ? `<p class="gram"><b>Form:</b> ${esc(c.grammar)}<br><b>Use:</b> ${esc(c.use)}<br><b>Signal words:</b> ${esc(c.signal)}</p>` : c.grammar ? `<p class="gram"><b>Focus:</b> ${esc(c.grammar)}</p>` : ""}
+        ${c.examples && c.examples.length ? `<ul class="ex">${c.examples.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${done ? `<p class="done-tick">✓ Practised ${esc(done)}</p>` : ""}
         <a class="mic" id="mic" href="${GEMINI}" target="_blank" rel="noopener" aria-label="Copy prompt and open Gemini">${MIC}</a>
         <p class="mic-label">Tap to copy prompt and open Gemini</p>
@@ -106,6 +110,15 @@
       <h3>Tricks</h3><ul>${deck.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>`;
   }
 
+  function words(t) { let i = 0; return t.split(" ").map(w => { const s = `<span class="w" data-i="${i}">${esc(w)}</span>`; i += w.length + 1; return s; }).join(" "); }
+  function playRow(text) {
+    const tx = text ? ` data-text="${esc(text)}"` : "";
+    return `<div class="play"><button class="pbtn${S.accent === "en-GB" ? " on" : ""}" data-say="en-GB"${tx}>▶ UK</button><button class="pbtn${S.accent === "en-US" ? " on" : ""}" data-say="en-US"${tx}>▶ US</button><button class="pbtn slow" data-slow aria-pressed="${S.slow}">${S.slow ? "Slow ✓" : "Slow"}</button></div>`;
+  }
+  function soundBlock(c) {
+    return `<p class="gram"><b>${esc(c.sound.group)}:</b> ${esc(c.sound.focus)}</p>
+      <p class="gram"><b>UK:</b> ${esc(c.sound.uk)}<br><b>US:</b> ${esc(c.sound.us)}</p>${playRow()}<p class="vinfo" id="vinfo">${esc(voiceLabel())}</p>`;
+  }
   function tileHTML(d, i) {
     return `<a class="tile ${HUES[(i % 4) + 1]}" href="#deck-${d.id}">
       <h3>${esc(d.title)}</h3><p>${esc(d.sub || "")}</p><span class="n">${d.topics.length} topics</span>
@@ -138,6 +151,7 @@
         </div></section>
       <section class="sec"><div class="sec-h"><h2>Everyday English patterns</h2><span>with Malayalam meaning</span></div>
         <div class="grid">${patternDecks().map((d, i) => { const o = orderFor(`deck-${d.id}-${S.lang}`, cardsOf(d)), t = o.order[o.today]; return `<a class="tile ${i === 0 ? "hue-lilac" : "hue-sky"}" href="#deck-${d.id}"><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p><p class="today-p">Today: <b>${esc(t.topic)}</b></p><span class="n">${d.topics.length} ${d.kind === "tense" ? "tenses" : "patterns"}</span><span class="mini" data-tile-mic="${d.id}" role="button" aria-label="Practise ${esc(d.title)} now">${MIC_S}</span></a>`; }).join("")}</div></section>
+      ${soundHome()}
       <section class="sec"><div class="sec-h"><h2>Your progress</h2></div>
         <div class="stats"><div class="stat"><b>${streak()}</b><span>day streak</span></div>
         <div class="stat"><b>${S.sessions.length}</b><span>sessions</span></div>
@@ -145,13 +159,19 @@
     bindCard();
   }
 
+  function soundHome() {
+    const d = soundDeck(), o = orderFor(`deck-${d.id}-${S.lang}`, cardsOf(d)), t = o.order[o.today];
+    return `<section class="sec"><div class="sec-h"><h2>Pronunciation and accent</h2><span>${S.accent === "en-GB" ? "UK" : "US"} English</span></div>
+      <div class="tile hue-teal wide"><h3>Today's sentence</h3><p class="say-big">${esc(t.topic)}</p><p>${esc(t.sound.group)}: ${esc(t.sound.focus)}</p>${playRow(t.topic)}
+      <a class="btn" href="#deck-p-sound" style="margin-top:10px;align-self:flex-start">All ${d.items.length} sentences →</a></div></section>`;
+  }
   function renderDeck(id) {
     const deck = findDeck(id);
     if (!deck) { location.hash = ""; return; }
     const key = `deck-${id}-${S.lang}`;
     if (V.key !== key) setupDeck(key, cardsOf(deck));
-    const hue = deck.section === "patterns" ? (deck.id === "p-phrases" ? "hue-lilac" : "hue-sky") : HUES[((deck.section === "office" ? officeDecks().findIndex(d => d.id === id) : toolDecks().findIndex(d => d.id === id) + 2) % 4) + 1];
-    const all = deck.items ? `<section class="sec"><div class="sec-h"><h2>All ${deck.items.length}</h2><span>tap one to practise</span></div><div class="panel list">${deck.items.map((it, i) => `<details><summary><span>${esc(it.p)}</span><button class="btn small" data-pick="${deck.id}-${i}">Practise</button></summary><p class="ml">${esc(it.ml)}</p>${it.note ? `<p class="mnote">${esc(it.note)}</p>` : ""}${it.form ? `<p class="info" style="margin:0 0 4px">${esc(it.form)} · ${esc(it.use)}</p>` : ""}<ul class="ex">${it.ex.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}</div></section>` : "";
+    const hue = deck.id === "p-sound" ? "hue-teal" : deck.section === "patterns" ? (deck.id === "p-phrases" ? "hue-lilac" : "hue-sky") : HUES[((deck.section === "office" ? officeDecks().findIndex(d => d.id === id) : toolDecks().findIndex(d => d.id === id) + 2) % 4) + 1];
+    const all = deck.items ? `<section class="sec"><div class="sec-h"><h2>All ${deck.items.length}</h2><span>tap one to practise</span></div><div class="panel list">${deck.items.map((it, i) => `<details><summary><span>${esc(it.p)}</span><button class="btn small" data-pick="${deck.id}-${i}">Practise</button></summary>${it.ml ? `<p class="ml">${esc(it.ml)}</p>` : ""}${it.focus ? `<p class="info" style="margin:0 0 6px">${esc(it.group)}: ${esc(it.focus)}</p>${playRow(it.p)}` : ""}${it.note ? `<p class="mnote">${esc(it.note)}</p>` : ""}${it.form ? `<p class="info" style="margin:0 0 4px">${esc(it.form)} · ${esc(it.use)}</p>` : ""}${it.ex.length ? `<ul class="ex">${it.ex.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</details>`).join("")}</div></section>` : "";
     app.innerHTML = `<a class="back" href="#">← All cards</a>` + cardHTML(current(), hue, V.idx === V.today) +
       `<section class="sec">${tipsHTML(deck, !deck.items)}</section>` + all;
     app.querySelectorAll("[data-pick]").forEach(b => b.onclick = e => { e.preventDefault(); V.idx = V.list.findIndex(c => c.id === b.dataset.pick); route(); window.scrollTo({ top: 0, behavior: "smooth" }); });
@@ -159,7 +179,7 @@
   }
 
   function renderTips() {
-    const all = [...decksFor(S.lang), ...officeDecks(), ...toolDecks(), ...patternDecks()];
+    const all = [...decksFor(S.lang), ...officeDecks(), ...toolDecks(), ...patternDecks(), soundDeck()];
     app.innerHTML = `<a class="back" href="#">← Back</a><h1 style="font-size:36px;margin:6px 0 14px">Tips library</h1>
       <div class="lib">${all.map(d => tipsHTML(d, false)).join('<div style="height:10px"></div>')}</div>`;
   }
@@ -188,6 +208,9 @@
         <label for="st-explain">Explanations in</label>
         <select id="st-explain"><option value="en" ${S.explain === "en" ? "selected" : ""}>English</option><option value="ml" ${S.explain === "ml" ? "selected" : ""}>Malayalam (മലയാളം)</option></select>
         <p class="info">Beginner lessons explain grammar and words in this language. English practice stays in English.</p>
+        <label for="st-accent">English accent</label>
+        <select id="st-accent"><option value="en-GB" ${S.accent === "en-GB" ? "selected" : ""}>British (UK)</option><option value="en-US" ${S.accent === "en-US" ? "selected" : ""}>American (US)</option></select>
+        <p class="info">Used for pronunciation practice and the read-aloud voice. ${esc(voiceLabel())}</p>
         <label for="st-style">Session style</label>
         <select id="st-style"><option value="convo" ${S.style !== "retell" ? "selected" : ""}>Conversation: 10-minute chat with light corrections</option><option value="retell" ${S.style === "retell" ? "selected" : ""}>3-round retell: tell it 3 times, faster each time, then fix 2–3 mistakes</option></select>
         <p class="info">The 3-round retell is what research shows cuts pauses fastest (fewer, shorter pauses after 3–4 sessions). It applies to topic cards and office cards; fluency tools and pattern drills keep their own format.</p>
@@ -201,6 +224,7 @@
         <button class="btn danger" id="st-reset">Reset progress and notes</button><p class="info" id="st-confirm" hidden>Tap again to confirm.</p></div>`;
     $("#st-lang").onchange = e => setLang(e.target.value, true);
     $("#st-level").onchange = e => { S.level[S.lang] = e.target.value; save(); toast("Level saved"); };
+    $("#st-accent").onchange = e => { S.accent = e.target.value; save(); toast("Accent saved"); renderSettings(); };
     $("#st-style").onchange = e => { S.style = e.target.value; save(); toast("Session style saved"); };
     $("#st-explain").onchange = e => { S.explain = e.target.value; save(); toast("Saved"); };
     let armed = false;
@@ -235,6 +259,41 @@
     fc.addEventListener("pointerup", end); fc.addEventListener("pointercancel", end); fc.addEventListener("pointerleave", end);
   }
 
+  /* ---------- read-aloud voices (device text-to-speech) ---------- */
+  let voices = [];
+  const tts = window.speechSynthesis;
+  function loadVoices() { try { voices = tts ? tts.getVoices() : []; } catch (e) { voices = []; } }
+  loadVoices(); if (tts) tts.onvoiceschanged = () => { loadVoices(); const vi = $("#vinfo"); if (vi) vi.textContent = voiceLabel(); };
+  function pickVoice(lang) {
+    const l = lang.toLowerCase();
+    const list = voices.filter(v => v.lang.replace("_", "-").toLowerCase() === l);
+    const score = v => (/premium|enhanced|natural|neural/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/daniel|kate|serena|arthur|stephanie|samantha|ava|allison|zoe|evan|nathan|libby|sonia|ryan|jenny|aria|guy/i.test(v.name) ? 1 : 0) - (/novelty|bad|bells|whisper|zarvox|trinoids|albert|jester|organ|cellos|bubbles|boing|superstar|wobble/i.test(v.name) ? 10 : 0);
+    return list.sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  function voiceLabel() {
+    if (!tts) return "This browser can't read aloud.";
+    const v = pickVoice(S.accent);
+    return v ? `Voice: ${v.name} (${S.accent === "en-GB" ? "UK" : "US"}). This is your device's computer voice, not a human recording.` : `No ${S.accent === "en-GB" ? "UK" : "US"} voice found on this device yet.`;
+  }
+  function speak(text, lang, hl) {
+    if (!tts) { toast("Read-aloud isn't available in this browser"); return; }
+    tts.cancel();
+    const u = new SpeechSynthesisUtterance(text), v = pickVoice(lang);
+    if (v) u.voice = v; else toast(`No ${lang === "en-GB" ? "UK" : "US"} voice on this device; using the default`);
+    u.lang = lang; u.rate = S.slow ? 0.7 : 0.95;
+    const spans = hl ? [...hl.querySelectorAll(".w")] : [];
+    const clear = () => spans.forEach(s => s.classList.remove("hl"));
+    u.onboundary = e => { if (e.name && e.name !== "word") return; clear(); let cur = null; for (const s of spans) if (+s.dataset.i <= e.charIndex) cur = s; if (cur) cur.classList.add("hl"); };
+    u.onend = clear; u.onerror = clear;
+    tts.speak(u);
+  }
+  app.addEventListener("click", e => {
+    const b = e.target.closest("[data-say]");
+    if (b) { e.preventDefault(); const text = b.dataset.text || (current() && current().topic); speak(text, b.dataset.say, b.dataset.text ? null : $("#say-text")); return; }
+    const sl = e.target.closest("[data-slow]");
+    if (sl) { e.preventDefault(); S.slow = !S.slow; save(); app.querySelectorAll("[data-slow]").forEach(x => { x.setAttribute("aria-pressed", S.slow); x.textContent = S.slow ? "Slow ✓" : "Slow"; }); }
+  });
+
   /* ---------- launch flow ---------- */
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isMobile = isIOS || /Android|Mobi/i.test(navigator.userAgent);
@@ -263,7 +322,7 @@
   function launch(c) {
     lastCard = c;
     const lang = c.english ? "en" : S.lang;
-    lastPrompt = P.build({ lang, level: S.level[lang], explain: S.explain, style: S.style }, c);
+    lastPrompt = P.build({ lang, level: S.level[lang], explain: S.explain, style: S.style, accent: S.accent }, c);
     const ok = copy(lastPrompt);
     $("#sheet-title").textContent = ok ? "Prompt copied ✓" : "Copy the prompt below";
     $("#sheet-steps").innerHTML = steps().map(s => `<li>${s}</li>`).join("");

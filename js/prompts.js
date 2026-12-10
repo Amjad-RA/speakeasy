@@ -135,6 +135,14 @@ HOW TO RUN THE SESSION (about 10 minutes): TENSE PRACTICE for the tense in TODAY
 3. Correct every wrong tense right after my answer, and ask me to say it again.
 4. Then practise negatives and questions in this tense.
 5. Finish with a short mixed round: you give a time phrase (yesterday, since 2020, tomorrow at 6) and I make a sentence.`,
+      sound: `
+
+HOW TO RUN THE SESSION (about 10 minutes): PRONUNCIATION AND ACCENT, ${s.accent === "en-US" ? "AMERICAN (US)" : "BRITISH (UK)"} ENGLISH.
+1. Say TODAY'S TOPIC sentence naturally in a ${s.accent === "en-US" ? "General American" : "standard British (Southern UK)"} accent. Then say it slowly, word by word, and point out the stressed words.
+2. I repeat it. Tell me honestly which words or sounds did not sound ${s.accent === "en-US" ? "American" : "British"}, especially the GRAMMAR FOCUS sound. Show me how to fix the mouth position.
+3. Give me 4 more short everyday sentences with the same sound, one at a time. I repeat each one; correct me after each.
+4. Finally, read a 3-sentence mini paragraph and let me shadow it (I speak along with you).
+At the end: my 3 biggest accent habits to work on, and one daily drill for each.`,
       story: `
 
 HOW TO RUN THE SESSION (about 10 minutes): STORY BUILDER.

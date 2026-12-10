@@ -9,6 +9,7 @@ Daily speaking practice cards that launch a Gemini tutor. Mobile first, works on
 - **Fluency tools:** shadowing, 60-second talk, filler-word swap, pronunciation, quick debate, story builder.
 - **Everyday English patterns:** 40 reusable phrases and all tenses, each with Malayalam meaning, a short Malayalam-English note and 4 examples.
 - **Session style (Settings):** Conversation, or the 3-round retell (tell it 3 times, faster each time, then fix 2–3 mistakes yourself).
+- **Pronunciation and accent:** 36 short sentences in 12 sound groups (TH, V/W, the UK R, bath words, linking, weak forms…) with UK and US read-aloud, slow mode and word highlighting. The audio is the device's own text-to-speech voice, not a human recording.
 - **Progress:** streak, sessions and a notebook, saved on the device only.
 
 ## Why copy and paste?

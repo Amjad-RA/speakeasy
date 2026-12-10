@@ -149,3 +149,13 @@ select{min-height:48px}
 @media(min-width:641px){.ctrl [data-go]{display:none}.ctrl{grid-template-columns:1fr;max-width:200px}}
 .mnote{font-family:"Noto Sans Malayalam","Noto Sans",sans-serif;font-size:15px;line-height:1.6;background:rgba(255,255,255,.55);border-radius:12px;padding:8px 12px;margin:0 0 8px}
 .list .mnote{background:var(--bg);color:var(--ink)}
+.play{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.pbtn{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--card-ink);background:rgba(255,255,255,.6);color:var(--card-ink);font-weight:700;cursor:pointer}
+.pbtn.on{background:var(--card-ink);color:#fff}
+.pbtn[aria-pressed=true]{background:#fff}
+.list .pbtn{border-color:var(--ind);color:var(--ink);background:transparent}.list .pbtn.on{background:var(--ind);color:#fff}
+.vinfo{font-size:12.5px;opacity:.75;margin:6px 0 0}
+.w{border-radius:6px;transition:background .1s}.w.hl{background:rgba(255,255,255,.8);box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+.tile.wide{grid-column:1/-1;padding-bottom:16px;min-height:0}
+.say-big{font:800 24px/1.2 "Baloo 2",sans-serif !important;opacity:1 !important;margin:6px 0 !important}
+.tile.wide .btn{border-color:var(--card-ink);color:var(--card-ink);min-height:44px}
