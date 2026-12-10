@@ -147,3 +147,5 @@ select{min-height:48px}
 
 .ctrl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;max-width:620px;margin:6px auto 0}
 @media(min-width:641px){.ctrl [data-go]{display:none}.ctrl{grid-template-columns:1fr;max-width:200px}}
+.mnote{font-family:"Noto Sans Malayalam","Noto Sans",sans-serif;font-size:15px;line-height:1.6;background:rgba(255,255,255,.55);border-radius:12px;padding:8px 12px;margin:0 0 8px}
+.list .mnote{background:var(--bg);color:var(--ink)}

@@ -7,7 +7,7 @@ Daily speaking practice cards that launch a Gemini tutor. Mobile first, works on
 - **Languages:** English (intermediate, 160 topics, led by the everyday themes real conversation is made of), Hindi and Tamil (beginner, 130 topics each, including repair phrases and goal-based roleplays in spoken Hindi and spoken Tamil). Explanations in English or Malayalam.
 - **Office practice:** chit-chat, meetings, presentations, asking questions, calls, interviews.
 - **Fluency tools:** shadowing, 60-second talk, filler-word swap, pronunciation, quick debate, story builder.
-- **Everyday English patterns:** 40 reusable phrases and all tenses, each with Malayalam meaning and 4 examples.
+- **Everyday English patterns:** 40 reusable phrases and all tenses, each with Malayalam meaning, a short Malayalam-English note and 4 examples.
 - **Session style (Settings):** Conversation, or the 3-round retell (tell it 3 times, faster each time, then fix 2–3 mistakes yourself).
 - **Progress:** streak, sessions and a notebook, saved on the device only.
 

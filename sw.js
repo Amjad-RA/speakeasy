@@ -1,6 +1,6 @@
 /* Offline cache for the app shell. Bump VERSION when files change. */
-const VERSION = "speakeasy-v3";
-const FILES = ["./", "index.html", "css/app.css", "js/data.js", "js/phrases.js", "js/prompts.js", "js/app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png"];
+const VERSION = "speakeasy-v4";
+const FILES = ["./", "index.html", "css/app.css", "js/data.js", "js/phrases.js", "js/notes.js", "js/prompts.js", "js/app.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

@@ -41,7 +41,7 @@
       id: `${deck.id}-${i}`, topic: t, deckId: deck.id, deckTitle: deck.title, grammar: deck.grammar,
       words: deck.words || (deck.phrases ? deck.phrases.map(p => p[1]) : []), kind: deck.kind || "convo",
       note: deck.section === "office" ? "Play the other person in this workplace situation (colleague, manager, client or interviewer) and keep it realistic." : "",
-      ...(deck.items ? { ml: deck.items[i].ml, examples: deck.items[i].ex, grammar: deck.items[i].form || "", use: deck.items[i].use, signal: deck.items[i].signal, english: true } : {})
+      ...(deck.items ? { ml: deck.items[i].ml, mnote: deck.items[i].note || "", examples: deck.items[i].ex, grammar: deck.items[i].form || "", use: deck.items[i].use, signal: deck.items[i].signal, english: true } : {})
     }));
   }
 
@@ -80,6 +80,7 @@
         <div class="fc-top"><span class="fc-cat">${esc(c.deckTitle)}</span><span class="badge">${isToday ? "Today's topic" : "10 min"}</span></div>
         <h1>${esc(c.topic)}</h1>
         ${c.ml ? `<p class="ml">${esc(c.ml)}</p>` : ""}
+        ${c.mnote ? `<p class="mnote">${esc(c.mnote)}</p>` : ""}
         ${c.use ? `<p class="gram"><b>Form:</b> ${esc(c.grammar)}<br><b>Use:</b> ${esc(c.use)}<br><b>Signal words:</b> ${esc(c.signal)}</p>` : c.grammar ? `<p class="gram"><b>Focus:</b> ${esc(c.grammar)}</p>` : ""}
         ${c.examples ? `<ul class="ex">${c.examples.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${done ? `<p class="done-tick">✓ Practised ${esc(done)}</p>` : ""}
@@ -150,7 +151,7 @@
     const key = `deck-${id}-${S.lang}`;
     if (V.key !== key) setupDeck(key, cardsOf(deck));
     const hue = deck.section === "patterns" ? (deck.id === "p-phrases" ? "hue-lilac" : "hue-sky") : HUES[((deck.section === "office" ? officeDecks().findIndex(d => d.id === id) : toolDecks().findIndex(d => d.id === id) + 2) % 4) + 1];
-    const all = deck.items ? `<section class="sec"><div class="sec-h"><h2>All ${deck.items.length}</h2><span>tap one to practise</span></div><div class="panel list">${deck.items.map((it, i) => `<details><summary><span>${esc(it.p)}</span><button class="btn small" data-pick="${deck.id}-${i}">Practise</button></summary><p class="ml">${esc(it.ml)}</p>${it.form ? `<p class="info" style="margin:0 0 4px">${esc(it.form)} · ${esc(it.use)}</p>` : ""}<ul class="ex">${it.ex.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}</div></section>` : "";
+    const all = deck.items ? `<section class="sec"><div class="sec-h"><h2>All ${deck.items.length}</h2><span>tap one to practise</span></div><div class="panel list">${deck.items.map((it, i) => `<details><summary><span>${esc(it.p)}</span><button class="btn small" data-pick="${deck.id}-${i}">Practise</button></summary><p class="ml">${esc(it.ml)}</p>${it.note ? `<p class="mnote">${esc(it.note)}</p>` : ""}${it.form ? `<p class="info" style="margin:0 0 4px">${esc(it.form)} · ${esc(it.use)}</p>` : ""}<ul class="ex">${it.ex.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}</div></section>` : "";
     app.innerHTML = `<a class="back" href="#">← All cards</a>` + cardHTML(current(), hue, V.idx === V.today) +
       `<section class="sec">${tipsHTML(deck, !deck.items)}</section>` + all;
     app.querySelectorAll("[data-pick]").forEach(b => b.onclick = e => { e.preventDefault(); V.idx = V.list.findIndex(c => c.id === b.dataset.pick); route(); window.scrollTo({ top: 0, behavior: "smooth" }); });
