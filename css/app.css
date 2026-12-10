@@ -21,7 +21,7 @@ button{font:inherit;color:inherit}
 /* top bar */
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--ind);color:#fff;padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
 .logo{font:800 22px "Baloo 2",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
-.dot{width:14px;height:14px;border-radius:50%;background:var(--mar2);box-shadow:0 0 0 4px rgba(255,176,0,.3)}
+.dot{width:28px;height:28px;border-radius:8px;box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
 .langs{display:flex;background:rgba(255,255,255,.14);border-radius:99px;padding:3px}
 .langs button{border:0;background:transparent;color:#fff;min-width:44px;min-height:38px;border-radius:99px;font-weight:700;cursor:pointer}
 .langs button[aria-pressed=true]{background:#fff;color:var(--ind)}
