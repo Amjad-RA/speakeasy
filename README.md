@@ -27,3 +27,6 @@ Settings → Pages → Deploy from branch → `main` / root. On a free GitHub ac
 - Prompt templates: `js/prompts.js`
 
 After changing files, bump `VERSION` in `sw.js` so installed copies update.
+
+## App icon
+`icons/icon.svg` is the master logo (light card background, indigo speech bubble). The orange spark badge in the bottom-right corner (`icons/claude-built-badge.svg`) marks apps built with Claude; reuse the same badge, in the same corner, on future apps so they group together on the Home Screen.
