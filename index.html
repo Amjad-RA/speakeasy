@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SpeakEasy</title>
+<meta name="claude:search" content="SpeakEasy is a mobile-first speaking practice app. A full-screen flashcard shows a new random topic each day; swipe or use arrows to pick another, then tap the mic to copy a tutor prompt and open Gemini for a ten-minute spoken lesson in English, Hindi or Tamil. Below the card are office practice decks, fluency drills, tips, a mistakes notebook and a streak.">
+<meta name="description" content="Daily speaking practice cards that launch a Gemini Live tutor for English, Hindi and Tamil.">
+<meta name="theme-color" content="#2f2fa2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SpeakEasy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#" aria-label="SpeakEasy home"><span class="dot" aria-hidden="true"></span>SpeakEasy</a>
+  <div class="langs" role="group" aria-label="Practice language">
+    <button data-lang="en" aria-pressed="false">EN</button>
+    <button data-lang="hi" aria-pressed="false">हिं</button>
+    <button data-lang="ta" aria-pressed="false">த</button>
+  </div>
+  <a class="icon-btn" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.6 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></a>
+</header>
+
+<main id="app" tabindex="-1">
+  <p class="loading">Loading your card…</p>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet-card">
+    <button class="close" id="sheet-close" aria-label="Close">✕</button>
+    <h2 id="sheet-title">Prompt copied</h2>
+    <ol class="steps" id="sheet-steps"></ol>
+    <div class="row">
+      <a class="btn primary" id="sheet-open" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a>
+      <button class="btn" id="sheet-copy">Copy again</button>
+    </div>
+    <details class="prompt-view"><summary>See the prompt</summary><pre id="sheet-prompt"></pre></details>
+    <div class="done-box">
+      <label for="sheet-note">After your session: one thing to remember</label>
+      <textarea id="sheet-note" rows="2" placeholder="e.g. 'since' + a time, 'for' + a duration"></textarea>
+      <button class="btn primary wide" id="sheet-done">Mark session done</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/phrases.js"></script>
+<script src="js/prompts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
