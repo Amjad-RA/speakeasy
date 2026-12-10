@@ -10,7 +10,7 @@
   const MIC_S = MIC.replace(/44/g, "24");
 
   /* ---------- state ---------- */
-  let S = { lang: "en", explain: "en", level: { ...DEFAULT_LEVEL }, seed: 0, sessions: [], notes: [], done: {}, guideSeen: 0 };
+  let S = { lang: "en", explain: "en", style: "convo", level: { ...DEFAULT_LEVEL }, seed: 0, sessions: [], notes: [], done: {}, guideSeen: 0 };
   try { const raw = localStorage.getItem(KEY); if (raw) S = { ...S, ...JSON.parse(raw) }; } catch (e) {}
   S.level = { ...DEFAULT_LEVEL, ...S.level };
   if (!S.seed) S.seed = Math.floor(Math.random() * 2 ** 31) + 1;
@@ -187,6 +187,9 @@
         <label for="st-explain">Explanations in</label>
         <select id="st-explain"><option value="en" ${S.explain === "en" ? "selected" : ""}>English</option><option value="ml" ${S.explain === "ml" ? "selected" : ""}>Malayalam (മലയാളം)</option></select>
         <p class="info">Beginner lessons explain grammar and words in this language. English practice stays in English.</p>
+        <label for="st-style">Session style</label>
+        <select id="st-style"><option value="convo" ${S.style !== "retell" ? "selected" : ""}>Conversation: 10-minute chat with light corrections</option><option value="retell" ${S.style === "retell" ? "selected" : ""}>3-round retell: tell it 3 times, faster each time, then fix 2–3 mistakes</option></select>
+        <p class="info">The 3-round retell is what research shows cuts pauses fastest (fewer, shorter pauses after 3–4 sessions). It applies to topic cards and office cards; fluency tools and pattern drills keep their own format.</p>
       </div>
       <div class="panel" style="margin-top:12px"><h2 style="font-size:22px;margin-bottom:6px">How it works</h2>
         <ol class="steps">${steps().map(s => `<li>${s}</li>`).join("")}</ol>
@@ -197,6 +200,7 @@
         <button class="btn danger" id="st-reset">Reset progress and notes</button><p class="info" id="st-confirm" hidden>Tap again to confirm.</p></div>`;
     $("#st-lang").onchange = e => setLang(e.target.value, true);
     $("#st-level").onchange = e => { S.level[S.lang] = e.target.value; save(); toast("Level saved"); };
+    $("#st-style").onchange = e => { S.style = e.target.value; save(); toast("Session style saved"); };
     $("#st-explain").onchange = e => { S.explain = e.target.value; save(); toast("Saved"); };
     let armed = false;
     $("#st-reset").onclick = () => { if (!armed) { armed = true; $("#st-confirm").hidden = false; return; } S.sessions = []; S.notes = []; S.done = {}; save(); toast("Reset done"); renderSettings(); };
@@ -236,7 +240,7 @@
   function steps() {
     if (isMobile) return [
       "In Gemini, long-press the message box and tap <b>Paste</b>" + (isIOS ? " (tap <b>Allow Paste</b> if iPhone asks)" : "") + ", then Send.",
-      "When Gemini says “Ready”, tap the <b>Live</b> button (the sound-wave icon) in the same chat and start speaking.",
+      (S.style === "retell" ? "3-round retell: say “next” after each round. " : "") + "When Gemini says “Ready”, tap the <b>Live</b> button (the sound-wave icon) in the same chat and start speaking.",
       "After about 10 minutes say “I'm done, feedback please”. End Live and type “Write my report” for the written notes.",
       "Come back here, save one thing to remember, and mark the session done."];
     return [
@@ -258,7 +262,7 @@
   function launch(c) {
     lastCard = c;
     const lang = c.english ? "en" : S.lang;
-    lastPrompt = P.build({ lang, level: S.level[lang], explain: S.explain }, c);
+    lastPrompt = P.build({ lang, level: S.level[lang], explain: S.explain, style: S.style }, c);
     const ok = copy(lastPrompt);
     $("#sheet-title").textContent = ok ? "Prompt copied ✓" : "Copy the prompt below";
     $("#sheet-steps").innerHTML = steps().map(s => `<li>${s}</li>`).join("");

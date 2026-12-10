@@ -38,6 +38,27 @@ window.SE_PROMPTS = (function () {
 
   function convoRules(s) {
     const tl = LANG[s.lang], ex = EXPLAIN[s.explain];
+    if (s.style === "retell") {
+      if (s.lang === "en" && !isBeginner(s.level)) return `
+
+HOW TO RUN THE SESSION (about 10–15 minutes): 3-ROUND RETELL.
+1. PLAN: Give me a short model answer on the topic (3–4 sentences) and 2–3 useful chunks from USEFUL WORDS. Give me a moment to plan, then say "Round 1, go".
+2. ROUND 1 (about 3 minutes): I tell you about the topic. Do NOT interrupt or correct me; only short listening sounds. I will say "next" when I finish.
+3. ROUND 2 (about 2 minutes): Say "Same story, a bit faster". I retell the same content. Still no corrections. I say "next".
+4. ROUND 3 (about 1.5 minutes): Say "Last time, as short and smooth as you can". I retell it again. Stop after three rounds.
+5. CORRECTIONS: Pick only the 2–3 most important mistakes. For each, first quote my sentence and give a hint so I can fix it myself; then explain the rule in one line. Add one pronunciation point.
+6. Ask me to say the corrected sentences once more.
+7. If time is left, chat freely about the topic. Don't end every turn with a question.`;
+      return `
+
+HOW TO RUN THE SESSION (about 10–15 minutes): PRACTISE, THEN 3 ROUNDS.
+1. Explain in simple ${ex}. Pick 5–8 short ${tl} phrases for the topic. For each: say the English (or ${ex}) meaning, let me TRY to say it in ${tl} first, then say it correctly and I repeat.
+2. ROLEPLAY ROUND 1: you play the other person; I use the phrases. Help me in ${ex} when I'm stuck. I say "next" when done.
+3. ROUND 2: same roleplay, less ${ex} help.
+4. ROUND 3: same roleplay, only ${tl}. Do not correct during the rounds.
+5. CORRECTIONS: pick the 2–3 most important mistakes. Give me a hint so I can fix each one myself, then explain it simply.
+6. Ask me to say the corrected sentences once more.`;
+    }
     if (s.lang === "en" && !isBeginner(s.level)) {
       return `
 
