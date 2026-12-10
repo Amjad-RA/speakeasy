@@ -4,7 +4,7 @@ Daily speaking practice cards that launch a Gemini tutor. Mobile first, works on
 
 - **Today's topic:** a new random card every day (seeded shuffle, no repeats until the deck is done). Swipe, use the arrows, or ← → keys to pick another.
 - **Mic button:** copies a level-appropriate tutor prompt and opens Gemini. Paste, send, then tap **Live** and talk for about 10 minutes. Say "I'm done, feedback please" for corrections, tips and tricks.
-- **Languages:** English (intermediate, 120 topics), Hindi and Tamil (beginner, 100 topics each). Explanations in English or Malayalam.
+- **Languages:** English (intermediate, 160 topics, led by the everyday themes real conversation is made of), Hindi and Tamil (beginner, 130 topics each, including repair phrases and goal-based roleplays in spoken Hindi and spoken Tamil). Explanations in English or Malayalam.
 - **Office practice:** chit-chat, meetings, presentations, asking questions, calls, interviews.
 - **Fluency tools:** shadowing, 60-second talk, filler-word swap, pronunciation, quick debate, story builder.
 - **Everyday English patterns:** 40 reusable phrases and all tenses, each with Malayalam meaning and 4 examples.

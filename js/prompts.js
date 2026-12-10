@@ -20,7 +20,7 @@ window.SE_PROMPTS = (function () {
         (s.explain === "ml" ? " If I am really stuck on a word, you may explain it briefly in Malayalam, then continue in English." : "");
     } else {
       style = `You are my patient ${tl} speaking tutor. ${who} EXPLAIN IN: ${ex}. Teach me spoken, everyday ${tl}` +
-        (s.lang === "ta" ? ' (not formal written Tamil), using the polite "neenga" form.' : ".");
+        (s.lang === "ta" ? ' in Standard Spoken Tamil (irukku, not irukkiradhu; never literary Tamil), using the polite "neenga" form. Accept a ள-like sound for ழ and do not correct ற/ர differences.' : s.lang === "hi" ? ": colloquial Hindustani as people really speak it. Hinglish (English words mixed in) is fine. Focus corrections on gender agreement (mera beta, meri behen); leave the 'ne' past-tense rule for later." : ".");
       if (s.lang === "ta" && s.explain === "ml") style += " Point out Tamil words that are the same or similar in Malayalam, and warn me about false friends.";
     }
     return style;
@@ -53,6 +53,7 @@ HOW TO RUN THE SESSION (about 10 minutes, roughly 15–20 turns):
 HOW TO RUN THE SESSION (about 10 minutes):
 1. Explain in simple ${ex}, then speak ${tl} slowly and clearly.
 2. Use this loop: you say a short ${tl} phrase and its meaning → I repeat it → you ask me a simple question → I answer in ${tl}.
+   If TODAY'S TOPIC lists goals (separated by commas), run it as a roleplay: you play the other person, and I must complete every goal. Do the roleplay 3 times, with less English help each round.
 3. Introduce at most 6–8 new words in total. Recycle them often.
 4. If I get stuck, give me the first word as a hint. I may mix in English words; then tell me the ${tl} word.
 5. Correct my mistakes gently right away, say the correct version, and ask me to repeat it once.
